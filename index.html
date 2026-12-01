@@ -231,6 +231,11 @@ ul,ol{margin:0;padding:0;list-style:none}
 .flip[data-side="b"] .flip-inner{transform:rotateY(180deg)}
 .flip-face{position:absolute;inset:0;border-radius:12px;overflow:hidden;background:var(--white);border:1px solid var(--lace-deep);box-shadow:0 14px 34px rgba(34,34,34,.14);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip-back{transform:rotateY(180deg)}
+/* Only the slide in view is visible, and the two swap halfway through the turn, when the card is edge-on.
+   This keeps the right slide showing where a browser draws the card without 3D; there the hidden slide showed
+   through in mirror image. */
+.flip-face{transition:visibility 0s linear .325s}
+.flip[data-side="a"] .flip-back,.flip[data-side="b"] .flip-front{visibility:hidden}
 .flip-face img{width:100%;height:100%;object-fit:cover}
 .flip-badge{position:absolute;top:-16px;right:-16px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--pumpkin);color:var(--ink);box-shadow:0 0 0 4px var(--lace);pointer-events:none}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
@@ -310,7 +315,11 @@ ul,ol{margin:0;padding:0;list-style:none}
 .spots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,24px)}
 .h2 + .spots{margin-top:clamp(28px,4vw,48px)}
 .spot{--pad:clamp(20px,2.1vw,28px);display:grid;gap:16px;grid-template-rows:auto auto 1fr auto;background:var(--white);border-radius:var(--radius);padding:var(--pad);overflow:hidden}
-.spot-photo{position:relative;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 4px;aspect-ratio:4/3;background:var(--lace-deep)}
+.spot-photo{position:relative;justify-self:stretch;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 4px;background:var(--lace-deep)}
+/* The photo's shape comes from this padding, which is a share of the photo's width. The aspect-ratio property is
+   not used on the photo: where the photo was also stretched to its grid row, Safari worked the width out from the
+   row's height, which was zero, and the photo shrank to a dot. */
+.spot-photo::before{content:"";display:block;padding-top:75%}
 .spot-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 30%)}
 .spot-page{margin:0;display:grid;gap:8px;font-size:.875rem;line-height:1.3;align-self:end}
 .spot h3{font-size:1.4rem}
@@ -443,7 +452,8 @@ th{font-weight:700}
   .flip-card{grid-column:1;grid-row:2;max-width:min(80%,500px)}
   .spots{grid-template-columns:minmax(0,1fr);gap:20px}
   .spot{--pad:clamp(20px,3.2vw,28px);grid-template-columns:minmax(210px,36%) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:var(--pad);row-gap:14px;align-items:start}
-  .spot-photo{grid-row:1 / span 3;align-self:stretch;aspect-ratio:auto;margin:calc(-1 * var(--pad)) 0 calc(-1 * var(--pad)) calc(-1 * var(--pad))}
+  .spot-photo{grid-row:1 / span 3;align-self:stretch;margin:calc(-1 * var(--pad)) 0 calc(-1 * var(--pad)) calc(-1 * var(--pad))}
+  .spot-photo::before{display:none}
   .spot-photo img{object-position:var(--pos-tall,50% 30%)}
   .spot>:not(.spot-photo){grid-column:2}
   .spot-page{max-width:340px;align-self:start;margin-top:6px}
@@ -468,7 +478,8 @@ th{font-weight:700}
 /* Spotlight cards put the photo back across the top at 820px and below, where the side column would crop it too tightly. */
 @media (max-width:820px){
   .spot{grid-template-columns:minmax(0,1fr)}
-  .spot-photo{grid-row:auto;aspect-ratio:16/9;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 4px}
+  .spot-photo{grid-row:auto;align-self:start;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 4px}
+  .spot-photo::before{display:block;padding-top:56.25%}
   .spot-photo img{object-position:var(--pos,50% 30%)}
   .spot>:not(.spot-photo){grid-column:auto}
 }
@@ -528,7 +539,7 @@ th{font-weight:700}
   .side>.shot{grid-column:1 / -1}
   .cost{display:block}
   .cost svg{margin-bottom:22px}
-  .spot-photo{aspect-ratio:4/3}
+  .spot-photo::before{padding-top:75%}
   .lightbox{width:96vw}
   .lightbox-bar{padding:10px 10px 10px 14px}
 }
